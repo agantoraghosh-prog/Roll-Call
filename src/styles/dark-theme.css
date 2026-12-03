@@ -509,3 +509,94 @@ body,
   color: var(--text-primary) !important;
   border-color: var(--border-subtle) !important;
 }
+
+/* High-contrast text & surface hierarchy across all portals */
+:root {
+  --ink-primary: #f3faf6;
+  --ink-secondary: #c2d8ce;
+  --ink-muted: #93b5a6;
+  --surface-base: #09120e;
+  --surface-card: #101e18;
+  --surface-raised: #162921;
+  --surface-input: #0b1712;
+  --line-soft: #214034;
+  --line-strong: #2d5948;
+  --accent-bright: #4ade80;
+  --accent-solid: #16a34a;
+}
+
+body {
+  color: var(--ink-primary) !important;
+  background-color: var(--surface-base) !important;
+}
+
+/* Headings and primary labels */
+h1, h2, h3, h4, h5, h6,
+label,
+strong,
+b {
+  color: var(--ink-primary) !important;
+}
+
+/* Paragraphs, subtitles, and helper text */
+p,
+span,
+small,
+.subtitle,
+.teacher-subtitle,
+.stu-sub,
+.text-muted,
+.muted {
+  color: var(--ink-secondary);
+}
+
+/* Form inputs, selects, textareas, and placeholders */
+input,
+select,
+textarea {
+  background-color: var(--surface-input) !important;
+  color: var(--ink-primary) !important;
+  border: 1px solid var(--line-strong) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-muted) !important;
+  opacity: 1;
+}
+
+/* Buttons: keep text crisp on both solid and subtle buttons */
+button {
+  color: var(--ink-primary);
+}
+
+button:disabled {
+  opacity: 0.65;
+  color: var(--ink-secondary) !important;
+}
+
+/* Tables, headers, rows, and empty states */
+table {
+  color: var(--ink-primary) !important;
+}
+
+th {
+  background-color: var(--surface-raised) !important;
+  color: #dcfce7 !important;
+  border-color: var(--line-soft) !important;
+}
+
+td {
+  background-color: var(--surface-card) !important;
+  color: var(--ink-primary) !important;
+  border-color: var(--line-soft) !important;
+}
+
+/* Status badges & alerts */
+.badge,
+.tag,
+.status,
+[class*="badge"],
+[class*="status"] {
+  font-weight: 600;
+}
