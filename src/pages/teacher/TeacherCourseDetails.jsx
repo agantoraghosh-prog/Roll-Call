@@ -44,7 +44,7 @@ export default function TeacherCourseDetails() {
         </header>
 
         <section className="selected-course-card">
-          <div className="selected-course-icon">📚</div>
+          <div className="selected-course-icon"><i className="fa-solid fa-book-open" /></div>
           <p className="selected-course-label">SELECTED COURSE</p>
           <h2>{course.title}</h2>
 
@@ -70,7 +70,7 @@ export default function TeacherCourseDetails() {
 
           <div className="course-actions-grid">
             <div className="action-card">
-              <div className="action-icon attendance-icon">✓</div>
+              <div className="action-icon attendance-icon"><i className="fa-solid fa-check" /></div>
               <h3>Take Attendance</h3>
               <p>Mark enrolled students as Present or Absent and manage your attendance sessions.</p>
               <button
@@ -83,7 +83,7 @@ export default function TeacherCourseDetails() {
             </div>
 
             <div className="action-card">
-              <div className="action-icon reports-icon">▤</div>
+              <div className="action-icon reports-icon"><i className="fa-solid fa-chart-column" /></div>
               <h3>View Reports</h3>
               <p>Check individual student attendance and overall course attendance records.</p>
               <button

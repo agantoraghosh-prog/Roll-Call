@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import AuthShell, { Alert, Field, Segmented } from "../../components/AuthShell";
 import { useApp } from "../../context/appContextData";
-import "../../styles/student.css";
 
 export default function StudentLogin() {
   const { state, setState, setAuth } = useApp();
   const navigate = useNavigate();
 
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [mode, setMode] = useState("signin");
+  const isSignUp = mode === "signup";
 
   // Login state
   const [roll, setRoll] = useState("");
@@ -90,203 +91,128 @@ export default function StudentLogin() {
   };
 
   return (
-    <section className="stu-login">
-      <div className="art">
-        <div className="stu-logo">
-          <i>RC</i>
-          RollCall
-        </div>
+    <AuthShell
+      portal="Student"
+      icon="fa-user-graduate"
+      headline="Check your attendance before the semester decides it for you."
+      blurb="View live course-wise percentages, teacher comments, shortage alerts, and date-wise attendance history."
+      points={[
+        "Live course-wise percentages",
+        "75% threshold shortage alerts",
+        "Date-wise session history",
+      ]}
+      dept={state.selectedDept}
+      title={isSignUp ? "Student Sign Up" : "Student Sign In"}
+      subtitle={
+        isSignUp
+          ? "Register with your roll number and set a password."
+          : "Use your registered roll number and password."
+      }
+      footer={
+        <Link to="/portal" className="rc-link">
+          <i className="fa-solid fa-arrow-left" /> Back to Main Portal
+        </Link>
+      }
+    >
+      <Segmented
+        value={mode}
+        onChange={(next) => {
+          setMode(next);
+          setError("");
+        }}
+        options={[
+          { value: "signin", label: "Sign In" },
+          { value: "signup", label: "Sign Up" },
+        ]}
+      />
 
-        <div>
-          <h1>Check your attendance before the semester decides it for you.</h1>
-          <p>
-            Create an account or sign in with your roll number and password to
-            view course-wise attendance, teacher comments, and alerts.
-          </p>
-        </div>
+      {!isSignUp ? (
+        <form onSubmit={handleLogin}>
+          <Field
+            id="roll"
+            label="Roll Number"
+            icon="fa-id-card"
+            inputMode="numeric"
+            value={roll}
+            onChange={setRoll}
+            placeholder="e.g., 2507001"
+            required
+          />
+          <Field
+            id="pw"
+            label="Password"
+            icon="fa-lock"
+            type="password"
+            value={password}
+            onChange={setPassword}
+            placeholder="Enter your password"
+            required
+          />
 
-        <small style={{ color: "#bbf7d0" }}>
-          KUET Student Portal · {state.selectedDept}
-        </small>
-      </div>
+          {error && <Alert>{error}</Alert>}
 
-      <div className="stu-login-form-wrap">
-        {!isSignUp ? (
-          <form onSubmit={handleLogin}>
-            <h2>Student sign in</h2>
-            <p className="stu-sub">Use your registered roll number and password.</p>
+          <button type="submit" className="rc-btn full">
+            Sign In <i className="fa-solid fa-arrow-right" />
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={handleSignUp}>
+          <Field
+            id="regRoll"
+            label="Roll Number"
+            icon="fa-id-card"
+            inputMode="numeric"
+            value={regRoll}
+            onChange={setRegRoll}
+            placeholder="e.g., 2507001"
+            required
+          />
+          <Field
+            id="regName"
+            label="Full Name"
+            icon="fa-user"
+            value={regName}
+            onChange={setRegName}
+            placeholder="Enter your full name"
+            required
+          />
+          <Field
+            id="regEmail"
+            label="Email"
+            icon="fa-envelope"
+            type="email"
+            value={regEmail}
+            onChange={setRegEmail}
+            placeholder="your.email@stud.kuet.ac.bd"
+            required
+          />
+          <Field
+            id="regSession"
+            label="Session"
+            icon="fa-regular fa-calendar"
+            value={regSession}
+            onChange={setRegSession}
+            placeholder={`e.g., ${state.context.session}`}
+          />
+          <Field
+            id="regPassword"
+            label="Create Password"
+            icon="fa-lock"
+            type="password"
+            value={regPassword}
+            onChange={setRegPassword}
+            placeholder="At least 6 characters"
+            minLength={6}
+            required
+          />
 
-            <label htmlFor="roll">Roll number</label>
-            <input
-              id="roll"
-              type="text"
-              inputMode="numeric"
-              value={roll}
-              onChange={(e) => setRoll(e.target.value)}
-              placeholder="Enter your roll number"
-              required
-            />
+          {error && <Alert>{error}</Alert>}
 
-            <label htmlFor="pw">Password</label>
-            <input
-              id="pw"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              required
-            />
-
-            {error && <div className="stu-err">{error}</div>}
-
-            <button
-              className="stu-btn"
-              type="submit"
-              style={{ width: "100%", marginTop: "22px" }}
-            >
-              Sign in
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setError("");
-                setIsSignUp(true);
-              }}
-              style={{
-                display: "block",
-                margin: "16px auto 0",
-                background: "none",
-                border: "none",
-                color: "#22c55e",
-                fontWeight: 600,
-                fontSize: "13.5px",
-                cursor: "pointer",
-              }}
-            >
-              First time here? Create Student Account
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              style={{
-                display: "block",
-                margin: "10px auto 0",
-                background: "none",
-                border: "none",
-                color: "#86a898",
-                fontSize: "13px",
-                cursor: "pointer",
-              }}
-            >
-              ← Back to Main Portal
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleSignUp}>
-            <h2>Student sign up</h2>
-            <p className="stu-sub">Register with your roll number and set a password.</p>
-
-            <label htmlFor="regRoll">Roll number</label>
-            <input
-              id="regRoll"
-              type="text"
-              inputMode="numeric"
-              value={regRoll}
-              onChange={(e) => setRegRoll(e.target.value)}
-              placeholder="e.g., 2507001"
-              required
-            />
-
-            <label htmlFor="regName">Full name</label>
-            <input
-              id="regName"
-              type="text"
-              value={regName}
-              onChange={(e) => setRegName(e.target.value)}
-              placeholder="Enter your full name"
-              required
-            />
-
-            <label htmlFor="regEmail">Email</label>
-            <input
-              id="regEmail"
-              type="email"
-              value={regEmail}
-              onChange={(e) => setRegEmail(e.target.value)}
-              placeholder="your.email@stud.kuet.ac.bd"
-              required
-            />
-
-            <label htmlFor="regSession">Session</label>
-            <input
-              id="regSession"
-              type="text"
-              value={regSession}
-              onChange={(e) => setRegSession(e.target.value)}
-              placeholder={`e.g., ${state.context.session}`}
-            />
-
-            <label htmlFor="regPassword">Create password</label>
-            <input
-              id="regPassword"
-              type="password"
-              value={regPassword}
-              onChange={(e) => setRegPassword(e.target.value)}
-              placeholder="At least 6 characters"
-              minLength={6}
-              required
-            />
-
-            {error && <div className="stu-err">{error}</div>}
-
-            <button
-              className="stu-btn"
-              type="submit"
-              style={{ width: "100%", marginTop: "22px" }}
-            >
-              Create Account
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setError("");
-                setIsSignUp(false);
-              }}
-              style={{
-                display: "block",
-                margin: "16px auto 0",
-                background: "none",
-                border: "none",
-                color: "#22c55e",
-                fontWeight: 600,
-                fontSize: "13.5px",
-                cursor: "pointer",
-              }}
-            >
-              Already registered? Sign In
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              style={{
-                display: "block",
-                margin: "10px auto 0",
-                background: "none",
-                border: "none",
-                color: "#86a898",
-                fontSize: "13px",
-                cursor: "pointer",
-              }}
-            >
-              ← Back to Main Portal
-            </button>
-          </form>
-        )}
-      </div>
-    </section>
+          <button type="submit" className="rc-btn full">
+            Create Account <i className="fa-solid fa-arrow-right" />
+          </button>
+        </form>
+      )}
+    </AuthShell>
   );
 }

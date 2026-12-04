@@ -231,6 +231,9 @@ export default function TakeAttendance() {
             </section>
           ) : mode === "completed" ? (
             <section className="completed-area">
+              <div className="rc-done-badge">
+                <i className="fa-solid fa-check" />
+              </div>
               <h2>Attendance Completed!</h2>
               <p>All students have been marked and synced for {course.code}.</p>
               <button
@@ -251,16 +254,25 @@ export default function TakeAttendance() {
                 </div>
 
                 <div className="student-card" key={currentStudent.roll}>
+                  <div className="rc-student-avatar">
+                    {currentStudent.name
+                      .split(" ")
+                      .filter(Boolean)
+                      .map((n) => n[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </div>
                   <p className="student-label">CURRENT STUDENT</p>
                   <h2>{currentStudent.name}</h2>
                   <p className="student-roll-text">Roll: {currentStudent.roll}</p>
 
                   <div className="attendance-buttons">
                     <button className="present-btn" onClick={() => handleMark("Present")}>
-                      ✓ Present
+                      <i className="fa-solid fa-check" /> Present
                     </button>
                     <button className="absent-btn" onClick={() => handleMark("Absent")}>
-                      ✕ Absent
+                      <i className="fa-solid fa-xmark" /> Absent
                     </button>
                   </div>
                 </div>

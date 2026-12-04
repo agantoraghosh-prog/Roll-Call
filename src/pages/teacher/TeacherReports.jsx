@@ -171,7 +171,7 @@ export default function TeacherReports() {
                 ) : (
                   studentReports.map((stu, idx) => (
                     <tr key={stu.roll}>
-                      <td><strong>#{idx + 1}</strong></td>
+                      <td><span className="rc-rank">#{idx + 1}</span></td>
                       <td>{stu.name}</td>
                       <td>{stu.roll}</td>
                       <td>{stu.classesAttended}</td>

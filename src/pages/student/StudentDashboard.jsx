@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import RollCallLogo from "../../components/RollCallLogo";
 import { useApp } from "../../context/appContextData";
 import "../../styles/student.css";
 
@@ -168,33 +169,43 @@ export default function StudentDashboard() {
   const clampedOverallPct = Math.min(100, Math.max(0, overallPct));
   const activeCourse = enrolledCourses.find((c) => c.code === selectedCourseCode);
 
+  const handleLogout = () => {
+    logout();
+    navigate("/student/login");
+  };
+
   return (
     <div className="stu-app">
       <aside className="stu-aside">
-        <div className="stu-logo">
-          <i>RC</i>
-          <span className="t">RollCall</span>
+        <div className="stu-aside-brand">
+          <Link to="/" aria-label="RollCall Home">
+            <RollCallLogo subtitle="Student Portal" size="sm" />
+          </Link>
         </div>
 
-        {[
-          { id: "attendance", label: "My Attendance", icon: "✓" },
-          { id: "courses", label: "My Courses", icon: "▤" },
-          { id: "history", label: "Attendance History", icon: "◷" },
-          { id: "notifications", label: "Notifications", icon: "●", count: notifications.length },
-          { id: "profile", label: "My Profile", icon: "☺" },
-        ].map((item) => (
-          <button
-            key={item.id}
-            className={`stu-nav-btn ${tab === item.id || (tab === "course-detail" && item.id === "courses") ? "on" : ""}`}
-            onClick={() => setTab(item.id)}
-          >
-            <span>{item.icon}</span>
-            <span className="t">{item.label}</span>
-            {item.count > 0 && <span className="stu-badge">{item.count}</span>}
-          </button>
-        ))}
+        <nav className="stu-nav" aria-label="Student navigation">
+          {[
+            { id: "attendance", label: "My Attendance", short: "Attend", icon: "fa-circle-check" },
+            { id: "courses", label: "My Courses", short: "Courses", icon: "fa-book-open" },
+            { id: "history", label: "Attendance History", short: "History", icon: "fa-clock-rotate-left" },
+            { id: "notifications", label: "Notifications", short: "Alerts", icon: "fa-bell", count: notifications.length },
+            { id: "profile", label: "My Profile", short: "Profile", icon: "fa-user" },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`stu-nav-btn ${tab === item.id || (tab === "course-detail" && item.id === "courses") ? "on" : ""}`}
+              onClick={() => setTab(item.id)}
+            >
+              <i className={`fa-solid ${item.icon}`} />
+              <span className="t">{item.label}</span>
+              <span className="stu-nav-short">{item.short}</span>
+              {item.count > 0 && <span className="stu-badge">{item.count}</span>}
+            </button>
+          ))}
+        </nav>
 
-        <div style={{ flex: 1 }} />
+        <div className="stu-aside-spacer" style={{ flex: 1 }} />
 
         <div className="stu-chip">
           <div className="stu-chip-avatar">
@@ -207,18 +218,42 @@ export default function StudentDashboard() {
         </div>
 
         <button
-          className="stu-nav-btn"
-          onClick={() => {
-            logout();
-            navigate("/student/login");
-          }}
+          type="button"
+          className="stu-nav-btn stu-logout"
+          onClick={handleLogout}
         >
-          <span>⎋</span>
+          <i className="fa-solid fa-right-from-bracket" />
           <span className="t">Logout</span>
         </button>
       </aside>
 
       <main className="stu-main">
+        <header className="rc-mobile-bar">
+          <Link to="/" aria-label="RollCall Home">
+            <RollCallLogo size="sm" />
+          </Link>
+          <div className="rc-mobile-bar-right">
+            <button
+              type="button"
+              className="rc-avatar"
+              style={{ border: "none", padding: 0, cursor: "pointer" }}
+              onClick={() => setTab("profile")}
+              title="My Profile"
+              aria-label="My Profile"
+            >
+              {profilePhoto ? <img src={profilePhoto} alt="Avatar" /> : initials}
+            </button>
+            <button
+              type="button"
+              className="rc-icon-btn danger"
+              onClick={handleLogout}
+              title="Logout"
+              aria-label="Logout"
+            >
+              <i className="fa-solid fa-right-from-bracket" />
+            </button>
+          </div>
+        </header>
         {tab === "attendance" && (
           <>
             <h2>My Attendance</h2>

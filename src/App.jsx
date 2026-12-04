@@ -1,7 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AppProvider } from "./context/AppContext";
 import { useApp } from "./context/appContextData";
+import AmbientBg from "./components/AmbientBg";
+import TableLabeler from "./components/TableLabeler";
 
+import Home from "./pages/Home";
 import Landing from "./pages/Landing";
 
 // CR Pages
@@ -35,9 +38,12 @@ function RequireCr({ children }) {
 export default function App() {
   return (
     <AppProvider>
+      <AmbientBg />
+      <TableLabeler />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Landing />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/portal" element={<Landing />} />
 
           {/* CR Routes */}
           <Route path="/cr/login" element={<CrLogin />} />

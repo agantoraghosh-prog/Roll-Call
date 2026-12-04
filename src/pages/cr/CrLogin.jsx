@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useApp, CR_PASSWORDS } from "../../context/appContextData";
-import "../../styles/dark-theme.css";
-import "../../styles/cr.css";
+import { Link, useNavigate } from "react-router-dom";
+import AuthShell, { Alert, Field } from "../../components/AuthShell";
+import { CR_PASSWORDS, useApp } from "../../context/appContextData";
 
 export default function CrLogin() {
   const { state, setAuth } = useApp();
@@ -32,123 +31,43 @@ export default function CrLogin() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "24px",
-        background: "#09120e",
-        color: "#f3faf6",
-      }}
+    <AuthShell
+      portal="Class Rep"
+      icon="fa-user-shield"
+      headline="Manage courses, teachers, and your entire section."
+      blurb="Configure academic sessions, assign instructors, enroll students in bulk, and inspect attendance records."
+      points={[
+        "Create courses with access passwords",
+        "Assign & manage section teachers",
+        "Instant student attendance lookup",
+      ]}
+      dept={state.selectedDept}
+      title="CR Sign In"
+      subtitle="Enter your department Class Representative password."
+      footer={
+        <Link to="/portal" className="rc-link">
+          <i className="fa-solid fa-arrow-left" /> Back to Main Portal
+        </Link>
+      }
     >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: "430px",
-          background: "#101e18",
-          border: "1px solid #1e3a2f",
-          borderRadius: "16px",
-          padding: "32px",
-          boxShadow: "0 20px 50px rgba(0, 0, 0, 0.55)",
-        }}
-      >
-        <div
-          style={{
-            display: "inline-block",
-            background: "rgba(34, 197, 94, 0.14)",
-            color: "#4ade80",
-            border: "1px solid rgba(74, 222, 128, 0.3)",
-            fontSize: "12px",
-            fontWeight: 700,
-            padding: "5px 14px",
-            borderRadius: "999px",
-            marginBottom: "14px",
-          }}
-        >
-          CR Portal · {state.selectedDept}
-        </div>
+      <form onSubmit={handleLogin}>
+        <Field
+          id="crPassword"
+          label="CR Password"
+          icon="fa-lock"
+          type="password"
+          value={password}
+          onChange={setPassword}
+          placeholder="e.g., cse123"
+          required
+        />
 
-        <h1 style={{ fontSize: "24px", marginBottom: "8px", color: "#f3faf6" }}>CR Login</h1>
-        <p style={{ color: "#c2d8ce", fontSize: "14px", marginBottom: "24px" }}>
-          Enter the Class Representative password for <strong>{state.selectedDept}</strong>.
-        </p>
+        {error && <Alert>{error}</Alert>}
 
-        <form onSubmit={handleLogin}>
-          <div style={{ marginBottom: "16px" }}>
-            <label htmlFor="crPassword" style={{ display: "block", marginBottom: "6px", color: "#f3faf6" }}>
-              CR Password
-            </label>
-            <input
-              id="crPassword"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="e.g., cse123"
-              required
-              style={{
-                width: "100%",
-                padding: "11px 14px",
-                borderRadius: "10px",
-                border: "1px solid #2d5948",
-                background: "#0b1712",
-                color: "#f3faf6",
-                fontSize: "14px",
-              }}
-            />
-          </div>
-
-          {error && (
-            <p
-              style={{
-                color: "#fca5a5",
-                background: "rgba(239, 68, 68, 0.15)",
-                border: "1px solid rgba(239, 68, 68, 0.4)",
-                padding: "10px 12px",
-                borderRadius: "8px",
-                fontSize: "13px",
-                marginBottom: "14px",
-              }}
-            >
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            style={{
-              width: "100%",
-              padding: "12px 16px",
-              borderRadius: "10px",
-              border: "none",
-              background: "#16a34a",
-              color: "#ffffff",
-              fontWeight: 600,
-              fontSize: "14px",
-              cursor: "pointer",
-            }}
-          >
-            Login as CR
-          </button>
-        </form>
-
-        <button
-          type="button"
-          onClick={() => navigate("/")}
-          style={{
-            marginTop: "18px",
-            background: "none",
-            border: "none",
-            color: "#c2d8ce",
-            fontSize: "13px",
-            cursor: "pointer",
-            textDecoration: "underline",
-          }}
-        >
-          ← Back to Main Portal
+        <button type="submit" className="rc-btn full">
+          Login as CR <i className="fa-solid fa-arrow-right" />
         </button>
-      </div>
-    </div>
+      </form>
+    </AuthShell>
   );
 }

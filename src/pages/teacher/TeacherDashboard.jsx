@@ -32,7 +32,9 @@ export default function TeacherDashboard() {
             <h1>Teacher Dashboard</h1>
             <p className="dashboard-subtitle">Smart Attendance Management System</p>
           </div>
-          <button onClick={handleLogout} className="logout-btn">Logout</button>
+          <button onClick={handleLogout} className="logout-btn">
+            <i className="fa-solid fa-right-from-bracket" /> Logout
+          </button>
         </header>
 
         <section className="welcome-card">
@@ -41,7 +43,7 @@ export default function TeacherDashboard() {
             <h2>{teacher.name}</h2>
             <p>Teacher ID: {teacher.id} · {teacher.email}</p>
           </div>
-          <div className="welcome-icon">👨‍🏫</div>
+          <div className="welcome-icon"><i className="fa-solid fa-chalkboard-user" /></div>
         </section>
 
         <section className="courses-section">
@@ -61,7 +63,7 @@ export default function TeacherDashboard() {
             <div className="course-grid">
               {displayCourses.map((course) => (
                 <div key={course.code} className="course-card">
-                  <div className="course-icon">📚</div>
+                  <div className="course-icon"><i className="fa-solid fa-book-open" /></div>
                   <span className="course-code">{course.code}</span>
                   <h3>{course.title}</h3>
                   <p>{course.semester || `Term ${state.context.term}`} · {course.totalClasses} Total Classes</p>

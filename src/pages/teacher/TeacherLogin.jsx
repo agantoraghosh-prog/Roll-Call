@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import AuthShell, { Alert, Field, Segmented } from "../../components/AuthShell";
 import { useApp } from "../../context/appContextData";
-import "../../styles/teacher.css";
 
 export default function TeacherLogin() {
   const { state, setState, setAuth } = useApp();
   const navigate = useNavigate();
 
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [mode, setMode] = useState("signin");
+  const isSignUp = mode === "signup";
 
   const [teacherId, setTeacherId] = useState("");
   const [password, setPassword] = useState("");
@@ -76,132 +77,123 @@ export default function TeacherLogin() {
   };
 
   return (
-    <main className="teacher-page">
-      <section className="teacher-card">
-        <div className="teacher-badge">KUET RollCall</div>
-        <h1>{isSignUp ? "Teacher Sign Up" : "Teacher Login"}</h1>
-        <p className="teacher-subtitle">
-          {isSignUp
-            ? "Create your teacher account to manage courses and attendance."
-            : "Sign in to manage your courses and attendance."}
-        </p>
+    <AuthShell
+      portal="Teacher"
+      icon="fa-chalkboard-user"
+      headline="Mark roll call in seconds, resume anytime."
+      blurb="Run live one-tap attendance sessions, pause mid-class without losing progress, and review ranked reports."
+      points={[
+        "One-tap Present / Absent cards",
+        "Auto-saved unfinished sessions",
+        "Instant course & student reports",
+      ]}
+      dept={state.selectedDept}
+      title={isSignUp ? "Teacher Sign Up" : "Teacher Sign In"}
+      subtitle={
+        isSignUp
+          ? "Create your teacher account to manage courses and attendance."
+          : "Sign in with your Teacher ID and password."
+      }
+      footer={
+        <Link to="/portal" className="rc-link">
+          <i className="fa-solid fa-arrow-left" /> Back to Main Portal
+        </Link>
+      }
+    >
+      <Segmented
+        value={mode}
+        onChange={(next) => {
+          setMode(next);
+          setMessage("");
+          setIsSuccess(false);
+        }}
+        options={[
+          { value: "signin", label: "Sign In" },
+          { value: "signup", label: "Sign Up" },
+        ]}
+      />
 
-        <div className="teacher-department">
-          <span>Selected Department</span>
-          <strong>{state.selectedDept}</strong>
-        </div>
+      {!isSignUp ? (
+        <form onSubmit={handleLogin}>
+          <Field
+            id="teacherId"
+            label="Teacher ID"
+            icon="fa-id-badge"
+            value={teacherId}
+            onChange={setTeacherId}
+            placeholder="e.g., T-101"
+            required
+          />
+          <Field
+            id="teacherPassword"
+            label="Password"
+            icon="fa-lock"
+            type="password"
+            value={password}
+            onChange={setPassword}
+            placeholder="Enter your password"
+            required
+          />
 
-        {!isSignUp ? (
-          <form onSubmit={handleLogin}>
-            <div className="teacher-field">
-              <label htmlFor="teacherId">Teacher ID</label>
-              <input
-                type="text"
-                id="teacherId"
-                value={teacherId}
-                onChange={(e) => setTeacherId(e.target.value)}
-                placeholder="Enter your teacher ID (e.g., T-101)"
-                required
-              />
-            </div>
+          {message && (
+            <Alert kind={isSuccess ? "success" : "error"}>{message}</Alert>
+          )}
 
-            <div className="teacher-field">
-              <label htmlFor="teacherPassword">Password</label>
-              <input
-                type="password"
-                id="teacherPassword"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                required
-              />
-            </div>
+          <button type="submit" className="rc-btn full">
+            Sign In <i className="fa-solid fa-arrow-right" />
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={handleSignUp}>
+          <Field
+            id="regId"
+            label="Teacher ID"
+            icon="fa-id-badge"
+            value={regId}
+            onChange={setRegId}
+            placeholder="e.g., T-105"
+            required
+          />
+          <Field
+            id="regName"
+            label="Full Name"
+            icon="fa-user"
+            value={regName}
+            onChange={setRegName}
+            placeholder="Enter full name"
+            required
+          />
+          <Field
+            id="regEmail"
+            label="Email Address"
+            icon="fa-envelope"
+            type="email"
+            value={regEmail}
+            onChange={setRegEmail}
+            placeholder="name@kuet.ac.bd"
+            required
+          />
+          <Field
+            id="regPassword"
+            label="Create Password"
+            icon="fa-lock"
+            type="password"
+            value={regPassword}
+            onChange={setRegPassword}
+            placeholder="At least 6 characters"
+            minLength={6}
+            required
+          />
 
-            {message && (
-              <p className={`teacher-message ${isSuccess ? "success" : ""}`}>{message}</p>
-            )}
+          {message && (
+            <Alert kind={isSuccess ? "success" : "error"}>{message}</Alert>
+          )}
 
-            <button type="submit" className="teacher-primary-btn">
-              Login
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleSignUp}>
-            <div className="teacher-field">
-              <label htmlFor="regId">Teacher ID</label>
-              <input
-                type="text"
-                id="regId"
-                value={regId}
-                onChange={(e) => setRegId(e.target.value)}
-                placeholder="e.g., T-105"
-                required
-              />
-            </div>
-
-            <div className="teacher-field">
-              <label htmlFor="regName">Full Name</label>
-              <input
-                type="text"
-                id="regName"
-                value={regName}
-                onChange={(e) => setRegName(e.target.value)}
-                placeholder="Enter full name"
-                required
-              />
-            </div>
-
-            <div className="teacher-field">
-              <label htmlFor="regEmail">Email Address</label>
-              <input
-                type="email"
-                id="regEmail"
-                value={regEmail}
-                onChange={(e) => setRegEmail(e.target.value)}
-                placeholder="name@kuet.ac.bd"
-                required
-              />
-            </div>
-
-            <div className="teacher-field">
-              <label htmlFor="regPassword">Create Password</label>
-              <input
-                type="password"
-                id="regPassword"
-                value={regPassword}
-                onChange={(e) => setRegPassword(e.target.value)}
-                placeholder="Choose a password"
-                minLength={6}
-                required
-              />
-            </div>
-
-            {message && (
-              <p className={`teacher-message ${isSuccess ? "success" : ""}`}>{message}</p>
-            )}
-
-            <button type="submit" className="teacher-primary-btn">
-              Create Teacher Account
-            </button>
-          </form>
-        )}
-
-        <button
-          type="button"
-          className="teacher-back-btn"
-          onClick={() => {
-            setMessage("");
-            setIsSuccess(false);
-            setIsSignUp(!isSignUp);
-          }}
-        >
-          {isSignUp ? "Already have an account? Sign In" : "New teacher? Sign Up here"}
-        </button>
-
-        <button type="button" className="teacher-back-btn" onClick={() => navigate("/")}>
-          ← Back to Main Portal
-        </button>
-      </section>
-    </main>
+          <button type="submit" className="rc-btn full">
+            Create Teacher Account <i className="fa-solid fa-arrow-right" />
+          </button>
+        </form>
+      )}
+    </AuthShell>
   );
 }
