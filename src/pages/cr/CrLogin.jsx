@@ -1,65 +1,34 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useApp } from "../../context/AppContext";
-import { supabase } from "../../lib/supabase";
+import { useApp, CR_PASSWORDS } from "../../context/AppContext";
 import "../../styles/dark-theme.css";
-import "../../styles/admin.css";
+import "../../styles/cr.css";
 
-export default function AdminLogin() {
-  const { state, setState, setAuth } = useApp();
+export default function CrLogin() {
+  const { state, setAuth } = useApp();
   const navigate = useNavigate();
 
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const handleLogin = async (e) => {
+  const handleLogin = (e) => {
     e.preventDefault();
     setError("");
 
-    if (!supabase) {
-      setError("Supabase is not configured. Check your .env file.");
+    const expectedPassword = CR_PASSWORDS[state.selectedDept] || "cse123";
+    if (password.trim() !== expectedPassword) {
+      setError(`Invalid CR password for ${state.selectedDept}.`);
       return;
     }
 
-    setLoading(true);
-    try {
-      const { data, error: dbError } = await supabase
-        .from("admins")
-        .select("*")
-        .eq("department", state.selectedDept)
-        .eq("password", password)
-        .limit(1)
-        .maybeSingle();
-
-      if (dbError) {
-        setError(dbError.message);
-        return;
-      }
-
-      if (!data) {
-        setError(`Invalid admin password for ${state.selectedDept}.`);
-        return;
-      }
-
-      setAuth({ role: "admin", user: data });
-      setState((prev) => ({
-        ...prev,
-        adminProfile: {
-          ...prev.adminProfile,
-          name: data.name || prev.adminProfile.name,
-          empId: data.emp_id || prev.adminProfile.empId,
-          email: data.email || prev.adminProfile.email,
-        },
-      }));
-
-      navigate("/admin/setup");
-    } catch (err) {
-      console.error("Admin login error:", err);
-      setError("Failed to connect to Supabase.");
-    } finally {
-      setLoading(false);
-    }
+    setAuth({
+      role: "cr",
+      user: {
+        name: state.crProfile?.name || "Class Representative",
+        department: state.selectedDept,
+      },
+    });
+    navigate("/cr/setup");
   };
 
   return (
@@ -71,7 +40,7 @@ export default function AdminLogin() {
         justifyContent: "center",
         padding: "24px",
         background: "#09120e",
-        color: "#e6f2ed",
+        color: "#f3faf6",
       }}
     >
       <div
@@ -98,35 +67,33 @@ export default function AdminLogin() {
             marginBottom: "14px",
           }}
         >
-          Department Admin · {state.selectedDept}
+          CR Portal · {state.selectedDept}
         </div>
 
-        <h1 style={{ fontSize: "24px", marginBottom: "8px", color: "#f0fdf4" }}>
-          Admin Login
-        </h1>
-        <p style={{ color: "#8fb3a3", fontSize: "14px", marginBottom: "24px" }}>
-          Enter the administrator password for <strong>{state.selectedDept}</strong>.
+        <h1 style={{ fontSize: "24px", marginBottom: "8px", color: "#f3faf6" }}>CR Login</h1>
+        <p style={{ color: "#c2d8ce", fontSize: "14px", marginBottom: "24px" }}>
+          Enter the Class Representative password for <strong>{state.selectedDept}</strong>.
         </p>
 
         <form onSubmit={handleLogin}>
-          <div className="form-group" style={{ marginBottom: "16px" }}>
-            <label htmlFor="adminPassword" style={{ display: "block", marginBottom: "6px", color: "#cbe3d8" }}>
-              Admin Password
+          <div style={{ marginBottom: "16px" }}>
+            <label htmlFor="crPassword" style={{ display: "block", marginBottom: "6px", color: "#f3faf6" }}>
+              CR Password
             </label>
             <input
-              id="adminPassword"
+              id="crPassword"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter department admin password"
+              placeholder="e.g., cse123"
               required
               style={{
                 width: "100%",
                 padding: "11px 14px",
                 borderRadius: "10px",
-                border: "1px solid #244739",
-                background: "#0b1612",
-                color: "#f0fdf4",
+                border: "1px solid #2d5948",
+                background: "#0b1712",
+                color: "#f3faf6",
                 fontSize: "14px",
               }}
             />
@@ -150,7 +117,6 @@ export default function AdminLogin() {
 
           <button
             type="submit"
-            disabled={loading}
             style={{
               width: "100%",
               padding: "12px 16px",
@@ -163,7 +129,7 @@ export default function AdminLogin() {
               cursor: "pointer",
             }}
           >
-            {loading ? "Verifying..." : "Login as Admin"}
+            Login as CR
           </button>
         </form>
 
@@ -174,7 +140,7 @@ export default function AdminLogin() {
             marginTop: "18px",
             background: "none",
             border: "none",
-            color: "#8fb3a3",
+            color: "#c2d8ce",
             fontSize: "13px",
             cursor: "pointer",
             textDecoration: "underline",

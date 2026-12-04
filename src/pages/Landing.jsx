@@ -33,7 +33,7 @@ export default function Landing() {
   };
 
   const handleRoleSelect = (role) => {
-    if (role === "Admin") navigate("/admin/login");
+    if (role === "CR") navigate("/cr/login");
     if (role === "Teacher") navigate("/teacher/login");
     if (role === "Student") navigate("/student/login");
   };

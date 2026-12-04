@@ -3,14 +3,14 @@ import { AppProvider, useApp } from "./context/AppContext";
 
 import Landing from "./pages/Landing";
 
-// Admin Pages
-import AdminLogin from "./pages/admin/AdminLogin";
-import AdminSetup from "./pages/admin/AdminSetup";
-import AdminLayout from "./pages/admin/AdminLayout";
-import AdminCourses from "./pages/admin/AdminCourses";
-import AdminTeachers from "./pages/admin/AdminTeachers";
-import AdminStudents from "./pages/admin/AdminStudents";
-import AdminProfile from "./pages/admin/AdminProfile";
+// CR Pages
+import CrLogin from "./pages/cr/CrLogin";
+import CrSetup from "./pages/cr/CrSetup";
+import CrLayout from "./pages/cr/CrLayout";
+import CrCourses from "./pages/cr/CrCourses";
+import CrTeachers from "./pages/cr/CrTeachers";
+import CrStudents from "./pages/cr/CrStudents";
+import CrProfile from "./pages/cr/CrProfile";
 
 // Teacher Pages
 import TeacherLogin from "./pages/teacher/TeacherLogin";
@@ -23,10 +23,10 @@ import TeacherReports from "./pages/teacher/TeacherReports";
 import StudentLogin from "./pages/student/StudentLogin";
 import StudentDashboard from "./pages/student/StudentDashboard";
 
-function RequireAdmin({ children }) {
+function RequireCr({ children }) {
   const { auth } = useApp();
-  if (auth?.role !== "admin") {
-    return <Navigate to="/admin/login" replace />;
+  if (auth?.role !== "cr") {
+    return <Navigate to="/cr/login" replace />;
   }
   return children;
 }
@@ -36,32 +36,31 @@ export default function App() {
     <AppProvider>
       <BrowserRouter>
         <Routes>
-          {/* Main Department & Role Selector */}
           <Route path="/" element={<Landing />} />
 
-          {/* Admin Routes */}
-          <Route path="/admin/login" element={<AdminLogin />} />
+          {/* CR Routes */}
+          <Route path="/cr/login" element={<CrLogin />} />
           <Route
-            path="/admin/setup"
+            path="/cr/setup"
             element={
-              <RequireAdmin>
-                <AdminSetup />
-              </RequireAdmin>
+              <RequireCr>
+                <CrSetup />
+              </RequireCr>
             }
           />
           <Route
-            path="/admin"
+            path="/cr"
             element={
-              <RequireAdmin>
-                <AdminLayout />
-              </RequireAdmin>
+              <RequireCr>
+                <CrLayout />
+              </RequireCr>
             }
           >
             <Route index element={<Navigate to="courses" replace />} />
-            <Route path="courses" element={<AdminCourses />} />
-            <Route path="teachers" element={<AdminTeachers />} />
-            <Route path="students" element={<AdminStudents />} />
-            <Route path="profile" element={<AdminProfile />} />
+            <Route path="courses" element={<CrCourses />} />
+            <Route path="teachers" element={<CrTeachers />} />
+            <Route path="students" element={<CrStudents />} />
+            <Route path="profile" element={<CrProfile />} />
           </Route>
 
           {/* Teacher Routes */}
@@ -75,7 +74,6 @@ export default function App() {
           <Route path="/student/login" element={<StudentLogin />} />
           <Route path="/student/dashboard" element={<StudentDashboard />} />
 
-          {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
