@@ -1,6 +1,6 @@
 import { NavLink, Outlet, Link } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
-import "../../styles/admin.css";
+import "../../styles/cr.css";
 
 export default function AdminLayout() {
   const { state } = useApp();

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
-import "../../styles/admin.css";
+import "../../styles/cr.css";
 
 export default function AdminSetup() {
   const { state, setState } = useApp();
