@@ -61,10 +61,13 @@ export default function Landing() {
     d.toLowerCase().includes(query.trim().toLowerCase())
   );
 
+  const selectedInfo = parseDept(selectedDept);
+
   const handleContinue = () => {
     if (!selectedDept) return;
     setState((prev) => ({ ...prev, selectedDept }));
     setStep("role");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
@@ -116,7 +119,7 @@ export default function Landing() {
               {filtered.length === 0 ? (
                 <div className="rc-empty">No departments match "{query}".</div>
               ) : (
-                filtered.map((dept, idx) => {
+                filtered.map((dept) => {
                   const { name, code } = parseDept(dept);
                   const active = selectedDept === dept;
                   const icon = DEPT_ICONS[code] || "fa-building-columns";
@@ -125,7 +128,6 @@ export default function Landing() {
                       key={dept}
                       type="button"
                       className={`rc-dept ${active ? "active" : ""}`}
-                      style={{ animationDelay: `${Math.min(idx, 10) * 25}ms` }}
                       onClick={() => setSelectedDept(dept)}
                     >
                       <span className="rc-dept-icon">
@@ -142,17 +144,6 @@ export default function Landing() {
                   );
                 })
               )}
-            </div>
-
-            <div className="rc-portal-actions">
-              <button
-                type="button"
-                className="rc-btn"
-                disabled={!selectedDept}
-                onClick={handleContinue}
-              >
-                Continue <i className="fa-solid fa-arrow-right" />
-              </button>
             </div>
           </section>
         ) : (
@@ -197,6 +188,19 @@ export default function Landing() {
               ))}
             </div>
           </section>
+        )}
+
+        {step === "department" && (
+          <div className="rc-portal-actions">
+            <button
+              type="button"
+              className="rc-btn"
+              disabled={!selectedDept}
+              onClick={handleContinue}
+            >
+              Continue with {selectedInfo.code} <i className="fa-solid fa-arrow-right" />
+            </button>
+          </div>
         )}
       </main>
     </div>
