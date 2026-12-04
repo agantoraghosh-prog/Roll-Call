@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useApp, CR_PASSWORDS } from "../../context/AppContext";
+import { useApp, CR_PASSWORDS } from "../../context/appContextData";
 import "../../styles/dark-theme.css";
 import "../../styles/cr.css";
 

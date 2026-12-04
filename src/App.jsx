@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AppProvider, useApp } from "./context/AppContext";
+import { AppProvider } from "./context/AppContext";
+import { useApp } from "./context/appContextData";
 
 import Landing from "./pages/Landing";
 
@@ -67,8 +68,8 @@ export default function App() {
           <Route path="/teacher/login" element={<TeacherLogin />} />
           <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
           <Route path="/teacher/course/:code" element={<TeacherCourseDetails />} />
-          <Route path="/teacher/attendance" element={<TakeAttendance />} />
-          <Route path="/teacher/reports" element={<TeacherReports />} />
+          <Route path="/teacher/course/:code/attendance" element={<TakeAttendance />} />
+          <Route path="/teacher/course/:code/reports" element={<TeacherReports />} />
 
           {/* Student Routes */}
           <Route path="/student/login" element={<StudentLogin />} />

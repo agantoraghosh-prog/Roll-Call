@@ -1,23 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useApp } from "../context/AppContext";
-
-const DEPARTMENTS = [
-  "Computer Science and Engineering (CSE)",
-  "Electrical and Electronic Engineering (EEE)",
-  "Mechanical Engineering (ME)",
-  "Civil Engineering (CE)",
-  "Electronics and Communication Engineering (ECE)",
-  "Biomedical Engineering (BME)",
-  "Materials Science and Engineering (MSE)",
-  "Industrial Engineering and Management (IEM)",
-  "Leather Engineering (LE)",
-  "Textile Engineering (TE)",
-  "Chemical Engineering (ChE)",
-  "Building Engineering and Construction Management (BECM)",
-  "Urban and Regional Planning (URP)",
-  "Architecture (Arch)",
-];
+import { DEPARTMENTS, useApp } from "../context/appContextData";
 
 export default function Landing() {
   const { state, setState } = useApp();
@@ -77,7 +60,7 @@ export default function Landing() {
           KUET Portal
         </span>
         <h1 style={{ color: "#ecfdf5", fontSize: "25px", marginBottom: "24px", letterSpacing: "-0.02em" }}>
-          Welcome to Smart Attendance System
+          Welcome to RollCall
         </h1>
 
         {step === "department" ? (

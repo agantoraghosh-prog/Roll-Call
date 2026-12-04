@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useApp } from "../../context/AppContext";
+import { useApp } from "../../context/appContextData";
 import "../../styles/teacher.css";
 
 export default function TeacherDashboard() {
@@ -15,12 +15,8 @@ export default function TeacherDashboard() {
 
   if (auth.role !== "teacher" || !auth.user) return null;
 
-  // Show assigned courses (or all courses for demo T001 if none explicitly assigned)
-  const assignedCourses = state.courses.filter((c) => c.teacherId === auth.user.id);
-  const displayCourses =
-    assignedCourses.length > 0 || auth.user.id !== "T001"
-      ? assignedCourses
-      : state.courses;
+  const teacher = state.teachers.find((t) => t.id === auth.user.id) || auth.user;
+  const displayCourses = state.courses.filter((c) => c.teacherId === teacher.id);
 
   const handleLogout = () => {
     logout();
@@ -42,8 +38,8 @@ export default function TeacherDashboard() {
         <section className="welcome-card">
           <div>
             <p className="welcome-small">Welcome back,</p>
-            <h2>{auth.user.name}</h2>
-            <p>Teacher ID: {auth.user.id} · {auth.user.email}</p>
+            <h2>{teacher.name}</h2>
+            <p>Teacher ID: {teacher.id} · {teacher.email}</p>
           </div>
           <div className="welcome-icon">👨‍🏫</div>
         </section>
@@ -59,7 +55,7 @@ export default function TeacherDashboard() {
 
           {displayCourses.length === 0 ? (
             <div className="selected-course-card" style={{ textAlign: "center" }}>
-              <p style={{ color: "#526b5e" }}>No courses are currently assigned to your ID. Ask Admin to assign a course.</p>
+              <p style={{ color: "#93b5a6" }}>No courses are currently assigned to your ID. Ask CR to assign a course.</p>
             </div>
           ) : (
             <div className="course-grid">
@@ -82,7 +78,7 @@ export default function TeacherDashboard() {
           )}
         </section>
 
-        <footer className="dashboard-footer">KUET Smart Attendance System | Teacher Portal</footer>
+        <footer className="dashboard-footer">KUET RollCall | Teacher Portal</footer>
       </main>
     </div>
   );

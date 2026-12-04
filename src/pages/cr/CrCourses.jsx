@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useApp } from "../../context/AppContext";
+import { useApp } from "../../context/appContextData";
 
-export default function AdminCourses() {
+export default function CrCourses() {
   const { state, setState } = useApp();
   const [subTab, setSubTab] = useState("check-courses");
   const [modalCourseCode, setModalCourseCode] = useState(null);
@@ -19,7 +19,8 @@ export default function AdminCourses() {
   const handleAddCourse = (e) => {
     e.preventDefault();
     const cleanCode = code.trim().toUpperCase();
-    if (state.courses.some((c) => c.code === cleanCode)) {
+    if (!cleanCode) return;
+    if (state.courses.some((c) => c.code.toUpperCase() === cleanCode)) {
       alert("Course code already exists!");
       return;
     }
@@ -27,7 +28,7 @@ export default function AdminCourses() {
       ...prev,
       courses: [
         ...prev.courses,
-        { code: cleanCode, title: title.trim(), teacherId: null, semester: `Term ${prev.context.term}`, totalClasses: Number(totalClasses), password: password.trim() },
+        { code: cleanCode, title: title.trim(), teacherId: null, semester: `Term ${prev.context.term}`, totalClasses: Math.max(1, Number(totalClasses) || 1), password: password.trim() },
       ],
     }));
     setCode(""); setTitle(""); setTotalClasses(30); setPassword("");
@@ -36,19 +37,27 @@ export default function AdminCourses() {
 
   const handleRemoveCourse = (courseCode) => {
     if (!confirm(`Are you sure you want to remove course ${courseCode}?`)) return;
-    setState((prev) => ({
-      ...prev,
-      courses: prev.courses.filter((c) => c.code !== courseCode),
-      students: prev.students.map((s) => {
-        const updatedAtt = { ...s.attendance };
-        delete updatedAtt[courseCode];
-        return {
-          ...s,
-          enrolledCourses: s.enrolledCourses.filter((c) => c !== courseCode),
-          attendance: updatedAtt,
-        };
-      }),
-    }));
+    setState((prev) => {
+      const updatedSessions = { ...(prev.sessions || {}) };
+      delete updatedSessions[courseCode];
+      return {
+        ...prev,
+        courses: prev.courses.filter((c) => c.code !== courseCode),
+        sessions: updatedSessions,
+        students: prev.students.map((s) => {
+          const updatedAtt = { ...s.attendance };
+          const updatedComments = { ...(s.comments || {}) };
+          delete updatedAtt[courseCode];
+          delete updatedComments[courseCode];
+          return {
+            ...s,
+            enrolledCourses: s.enrolledCourses.filter((c) => c !== courseCode),
+            attendance: updatedAtt,
+            comments: updatedComments,
+          };
+        }),
+      };
+    });
   };
 
   const handleEnrollStudent = (e) => {

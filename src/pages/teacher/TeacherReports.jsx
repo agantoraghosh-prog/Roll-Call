@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useApp } from "../../context/AppContext";
+import { useApp } from "../../context/appContextData";
 import "../../styles/teacher.css";
 
 export default function TeacherReports() {
@@ -14,11 +14,24 @@ export default function TeacherReports() {
   const [searchError, setSearchError] = useState("");
 
   useEffect(() => {
-    if (auth.role !== "teacher") navigate("/teacher/login");
+    if (auth.role !== "teacher" || !auth.user) navigate("/teacher/login");
   }, [auth, navigate]);
 
+  if (auth.role !== "teacher" || !auth.user) return null;
+
   const course = state.courses.find((c) => c.code === decodedCode);
-  if (!course) return null;
+  if (!course) {
+    return (
+      <div className="teacher-shell">
+        <main className="course-details-page">
+          <h2>Course not found</h2>
+          <button className="details-back-btn" onClick={() => navigate("/teacher/dashboard")}>
+            ← Dashboard
+          </button>
+        </main>
+      </div>
+    );
+  }
 
   const enrolledStudents = state.students.filter((s) => s.enrolledCourses.includes(decodedCode));
   const totalClasses = course.totalClasses;

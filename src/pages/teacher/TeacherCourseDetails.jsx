@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useApp } from "../../context/AppContext";
+import { useApp } from "../../context/appContextData";
 import "../../styles/teacher.css";
 
 export default function TeacherCourseDetails() {
@@ -10,8 +10,10 @@ export default function TeacherCourseDetails() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (auth.role !== "teacher") navigate("/teacher/login");
+    if (auth.role !== "teacher" || !auth.user) navigate("/teacher/login");
   }, [auth, navigate]);
+
+  if (auth.role !== "teacher" || !auth.user) return null;
 
   const course = state.courses.find((c) => c.code === decodedCode);
   const enrolledCount = state.students.filter((s) => s.enrolledCourses.includes(decodedCode)).length;
@@ -95,7 +97,7 @@ export default function TeacherCourseDetails() {
           </div>
         </section>
 
-        <footer className="dashboard-footer">KUET Smart Attendance System | Teacher Portal</footer>
+        <footer className="dashboard-footer">KUET RollCall | Teacher Portal</footer>
       </main>
     </div>
   );

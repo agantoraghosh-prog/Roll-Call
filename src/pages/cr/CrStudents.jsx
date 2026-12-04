@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useApp } from "../../context/AppContext";
+import { useApp } from "../../context/appContextData";
 
-export default function AdminStudents() {
+export default function CrStudents() {
   const { state, setState } = useApp();
   const [subTab, setSubTab] = useState("student-list");
 
@@ -23,25 +23,29 @@ export default function AdminStudents() {
       alert("Student with this roll number is already registered!");
       return;
     }
-    setState((prev) => ({
-      ...prev,
-      students: [
-        ...prev.students,
-        {
-          roll: cleanRoll,
-          name: name.trim(),
-          dept: "CSE",
-          session: prev.context.session,
-          email: email.trim(),
-          password: password.trim(),
-          enrolledCourses: [],
-          attendance: {},
-          comments: {},
-        },
-      ],
-    }));
+    setState((prev) => {
+      const deptMatch = prev.selectedDept?.match(/\(([^)]+)\)/);
+      const deptShort = deptMatch ? deptMatch[1] : prev.selectedDept || "CSE";
+      return {
+        ...prev,
+        students: [
+          ...prev.students,
+          {
+            roll: cleanRoll,
+            name: name.trim(),
+            dept: deptShort,
+            session: prev.context.session,
+            email: email.trim(),
+            password: password.trim(),
+            enrolledCourses: [],
+            attendance: {},
+            comments: {},
+          },
+        ],
+      };
+    });
     setRoll(""); setName(""); setEmail(""); setPassword("");
-    alert(`Student ${name} (Roll: ${cleanRoll}) registered!`);
+    alert(`Student ${name.trim()} (Roll: ${cleanRoll}) registered!`);
   };
 
   const handleRemoveStudent = (e) => {
@@ -94,7 +98,7 @@ export default function AdminStudents() {
                 type="text"
                 value={listSearch}
                 onChange={(e) => setListSearch(e.target.value)}
-                placeholder="Search by Roll Number (e.g., 2107001)..."
+                placeholder="Search by Roll Number or Name (e.g., 2507001)..."
               />
             </div>
           </div>
@@ -110,7 +114,10 @@ export default function AdminStudents() {
               </thead>
               <tbody>
                 {state.students
-                  .filter((s) => s.roll.toLowerCase().includes(listSearch.trim().toLowerCase()))
+                  .filter((s) => {
+                    const q = listSearch.trim().toLowerCase();
+                    return !q || s.roll.toLowerCase().includes(q) || s.name.toLowerCase().includes(q);
+                  })
                   .map((stu) => (
                     <tr key={stu.roll}>
                       <td><strong>{stu.roll}</strong></td>
@@ -137,7 +144,7 @@ export default function AdminStudents() {
                   type="text"
                   value={attSearchInput}
                   onChange={(e) => setAttSearchInput(e.target.value)}
-                  placeholder="Enter Student Roll Number (e.g., 2107001)..."
+                  placeholder="Enter Student Roll Number (e.g., 2507001)..."
                   required
                 />
               </div>
@@ -207,7 +214,7 @@ export default function AdminStudents() {
                             <td>{att} / {course.totalClasses}</td>
                             <td>
                               <div className="progress-bar-bg">
-                                <div className={`progress-bar-fill ${fillClass}`} style={{ width: `${pct}%` }}></div>
+                                <div className={`progress-bar-fill ${fillClass}`} style={{ width: `${Math.min(100, pct)}%` }}></div>
                               </div>
                               <strong>{pct}%</strong>
                             </td>

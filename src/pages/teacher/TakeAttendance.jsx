@@ -1,7 +1,38 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useApp } from "../../context/AppContext";
+import { useApp } from "../../context/appContextData";
 import "../../styles/teacher.css";
+
+function finalizeSessionInState(prev, decodedCode, sessionObj) {
+  const updatedSessions = (prev.sessions[decodedCode] || []).map((s) =>
+    s.id === sessionObj.id
+      ? { ...sessionObj, completed: true, completedAt: new Date().toISOString() }
+      : s
+  );
+
+  const updatedCourses = prev.courses.map((c) =>
+    c.code === decodedCode ? { ...c, totalClasses: c.totalClasses + 1 } : c
+  );
+
+  const updatedStudents = prev.students.map((stu) => {
+    if (!stu.enrolledCourses.includes(decodedCode)) return stu;
+    const wasPresent = sessionObj.statuses[stu.roll] === "Present";
+    return {
+      ...stu,
+      attendance: {
+        ...stu.attendance,
+        [decodedCode]: (stu.attendance[decodedCode] || 0) + (wasPresent ? 1 : 0),
+      },
+    };
+  });
+
+  return {
+    ...prev,
+    courses: updatedCourses,
+    students: updatedStudents,
+    sessions: { ...prev.sessions, [decodedCode]: updatedSessions },
+  };
+}
 
 export default function TakeAttendance() {
   const { code } = useParams();
@@ -10,7 +41,7 @@ export default function TakeAttendance() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (auth.role !== "teacher") navigate("/teacher/login");
+    if (auth.role !== "teacher" || !auth.user) navigate("/teacher/login");
   }, [auth, navigate]);
 
   const course = state.courses.find((c) => c.code === decodedCode);
@@ -20,51 +51,45 @@ export default function TakeAttendance() {
   const existingUnfinished = courseSessions.find((s) => s.completed === false);
 
   const [mode, setMode] = useState(() => (existingUnfinished ? "choice" : "active"));
-  const [activeSessionId, setActiveSessionId] = useState(() => (existingUnfinished ? existingUnfinished.id : null));
+  const [activeSessionId, setActiveSessionId] = useState(() =>
+    existingUnfinished ? existingUnfinished.id : null
+  );
+  const pendingIdRef = useRef(null);
 
-  // Auto-create a session if none exists and mode is active
+  // Auto-create a session if none exists and mode is active (StrictMode-safe)
   useEffect(() => {
-    if (!course || enrolledStudents.length === 0) return;
+    if (auth.role !== "teacher" || !auth.user || !course || enrolledStudents.length === 0) return;
     if (mode === "active" && !activeSessionId) {
-      createSession(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, activeSessionId, course]);
+      if (!pendingIdRef.current) {
+        pendingIdRef.current = Date.now().toString();
+      }
+      const newId = pendingIdRef.current;
 
-  const finalizeSessionInContext = (sessionObj) => {
-    setState((prev) => {
-      const updatedSessions = (prev.sessions[decodedCode] || []).map((s) =>
-        s.id === sessionObj.id ? { ...sessionObj, completed: true, completedAt: new Date().toISOString() } : s
-      );
-
-      // Increment totalClasses on course & present counts on students
-      const updatedCourses = prev.courses.map((c) =>
-        c.code === decodedCode ? { ...c, totalClasses: c.totalClasses + 1 } : c
-      );
-
-      const updatedStudents = prev.students.map((stu) => {
-        if (!stu.enrolledCourses.includes(decodedCode)) return stu;
-        const wasPresent = sessionObj.statuses[stu.roll] === "Present";
+      setState((prev) => {
+        const list = prev.sessions[decodedCode] || [];
+        if (list.some((s) => s.id === newId || s.completed === false)) {
+          return prev;
+        }
+        const newSession = {
+          id: newId,
+          date: new Date().toISOString(),
+          students: enrolledStudents.map((s) => ({ name: s.name, roll: s.roll })),
+          statuses: {},
+          completed: false,
+        };
         return {
-          ...stu,
-          attendance: {
-            ...stu.attendance,
-            [decodedCode]: (stu.attendance[decodedCode] || 0) + (wasPresent ? 1 : 0),
-          },
+          ...prev,
+          sessions: { ...prev.sessions, [decodedCode]: [...list, newSession] },
         };
       });
 
-      return {
-        ...prev,
-        courses: updatedCourses,
-        students: updatedStudents,
-        sessions: { ...prev.sessions, [decodedCode]: updatedSessions },
-      };
-    });
-  };
+      setActiveSessionId(newId);
+    }
+  }, [auth.role, auth.user, mode, activeSessionId, course, enrolledStudents, decodedCode, setState]);
 
   const createSession = (closePrevious) => {
     const newId = Date.now().toString();
+    pendingIdRef.current = newId;
     const newSession = {
       id: newId,
       date: new Date().toISOString(),
@@ -73,25 +98,47 @@ export default function TakeAttendance() {
       completed: false,
     };
 
-    if (closePrevious && existingUnfinished) {
-      const filledStatuses = { ...existingUnfinished.statuses };
-      existingUnfinished.students.forEach((st) => {
-        if (!filledStatuses[st.roll]) filledStatuses[st.roll] = "Absent";
-      });
-      finalizeSessionInContext({ ...existingUnfinished, statuses: filledStatuses });
-    }
+    setState((prev) => {
+      let nextState = prev;
+      const unfinished = (prev.sessions[decodedCode] || []).find((s) => s.completed === false);
+      if (closePrevious && unfinished) {
+        const filledStatuses = { ...unfinished.statuses };
+        unfinished.students.forEach((st) => {
+          if (!filledStatuses[st.roll]) filledStatuses[st.roll] = "Absent";
+        });
+        nextState = finalizeSessionInState(prev, decodedCode, {
+          ...unfinished,
+          statuses: filledStatuses,
+        });
+      }
 
-    setState((prev) => ({
-      ...prev,
-      sessions: {
-        ...prev.sessions,
-        [decodedCode]: [...(prev.sessions[decodedCode] || []), newSession],
-      },
-    }));
+      return {
+        ...nextState,
+        sessions: {
+          ...nextState.sessions,
+          [decodedCode]: [...(nextState.sessions[decodedCode] || []), newSession],
+        },
+      };
+    });
 
     setActiveSessionId(newId);
     setMode("active");
   };
+
+  if (auth.role !== "teacher" || !auth.user) return null;
+
+  if (!course) {
+    return (
+      <div className="teacher-shell">
+        <main className="course-details-page">
+          <h2>Course not found</h2>
+          <button className="details-back-btn" onClick={() => navigate("/teacher/dashboard")}>
+            ← Dashboard
+          </button>
+        </main>
+      </div>
+    );
+  }
 
   const currentSession = (state.sessions[decodedCode] || []).find((s) => s.id === activeSessionId);
 
@@ -102,11 +149,11 @@ export default function TakeAttendance() {
 
     const nextStatuses = { ...currentSession.statuses, [unmarked.roll]: status };
     const nextSession = { ...currentSession, statuses: nextStatuses };
-
     const allDone = nextSession.students.every((s) => Boolean(nextStatuses[s.roll]));
 
     if (allDone) {
-      finalizeSessionInContext(nextSession);
+      pendingIdRef.current = null;
+      setState((prev) => finalizeSessionInState(prev, decodedCode, nextSession));
       setMode("completed");
     } else {
       setState((prev) => ({
@@ -120,8 +167,6 @@ export default function TakeAttendance() {
       }));
     }
   };
-
-  if (!course) return null;
 
   const sessionStudents = currentSession?.students || [];
   const markedCount = currentSession ? Object.keys(currentSession.statuses).length : 0;
@@ -150,7 +195,7 @@ export default function TakeAttendance() {
           {enrolledStudents.length === 0 ? (
             <div className="completed-area">
               <h2>No Enrolled Students</h2>
-              <p>Ask the Admin to enroll students in {course.code} before taking attendance.</p>
+              <p>Ask the CR to enroll students in {course.code} before taking attendance.</p>
               <button
                 className="primary-btn"
                 onClick={() => navigate(`/teacher/course/${encodeURIComponent(course.code)}`)}

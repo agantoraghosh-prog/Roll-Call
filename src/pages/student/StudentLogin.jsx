@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useApp } from "../../context/AppContext";
+import { useApp } from "../../context/appContextData";
 import "../../styles/student.css";
 
 export default function StudentLogin() {
-  const { state, setAuth } = useApp();
+  const { state, setState, setAuth } = useApp();
   const navigate = useNavigate();
 
   const [isSignUp, setIsSignUp] = useState(false);
@@ -21,9 +21,8 @@ export default function StudentLogin() {
   const [regPassword, setRegPassword] = useState("");
 
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const handleLogin = async (e) => {
+  const handleLogin = (e) => {
     e.preventDefault();
     setError("");
     const cleanRoll = roll.trim();
@@ -33,26 +32,20 @@ export default function StudentLogin() {
       return;
     }
 
-    setLoading(true);
-    const { data, error: dbError } = await supabase
-      .from("students")
-      .select("*")
-      .eq("roll", cleanRoll)
-      .eq("password", password)
-      .maybeSingle();
+    const matched = state.students.find(
+      (s) => s.roll === cleanRoll && s.password === password
+    );
 
-    setLoading(false);
-
-    if (dbError || !data) {
+    if (!matched) {
       setError("Invalid roll number or password.");
       return;
     }
 
-    setAuth({ role: "student", user: data });
+    setAuth({ role: "student", user: matched });
     navigate("/student/dashboard");
   };
 
-  const handleSignUp = async (e) => {
+  const handleSignUp = (e) => {
     e.preventDefault();
     setError("");
     const cleanRoll = regRoll.trim();
@@ -63,41 +56,34 @@ export default function StudentLogin() {
       return;
     }
 
-    setLoading(true);
-
-    const { data: existing } = await supabase
-      .from("students")
-      .select("id")
-      .or(`roll.eq.${cleanRoll},email.eq.${cleanEmail}`)
-      .maybeSingle();
+    const existing = state.students.find(
+      (s) => s.roll === cleanRoll || s.email.toLowerCase() === cleanEmail
+    );
 
     if (existing) {
-      setLoading(false);
       setError("A student with this roll number or email already exists.");
       return;
     }
 
-    const { data: created, error: insertError } = await supabase
-      .from("students")
-      .insert([
-        {
-          roll: cleanRoll,
-          name: regName.trim(),
-          email: cleanEmail,
-          department: state.selectedDept,
-          session: regSession.trim() || state.context.session,
-          password: regPassword,
-        },
-      ])
-      .select()
-      .single();
+    const deptMatch = state.selectedDept?.match(/\(([^)]+)\)/);
+    const deptShort = deptMatch ? deptMatch[1] : state.selectedDept || "CSE";
 
-    setLoading(false);
+    const created = {
+      roll: cleanRoll,
+      name: regName.trim(),
+      dept: deptShort,
+      session: regSession.trim() || state.context.session,
+      email: cleanEmail,
+      password: regPassword,
+      enrolledCourses: [],
+      attendance: {},
+      comments: {},
+    };
 
-    if (insertError) {
-      setError(insertError.message || "Could not register student.");
-      return;
-    }
+    setState((prev) => ({
+      ...prev,
+      students: [...prev.students, created],
+    }));
 
     setAuth({ role: "student", user: created });
     navigate("/student/dashboard");
@@ -107,8 +93,8 @@ export default function StudentLogin() {
     <section className="stu-login">
       <div className="art">
         <div className="stu-logo">
-          <i>SA</i>
-          Smart Attendance System
+          <i>RC</i>
+          RollCall
         </div>
 
         <div>
@@ -156,10 +142,9 @@ export default function StudentLogin() {
             <button
               className="stu-btn"
               type="submit"
-              disabled={loading}
               style={{ width: "100%", marginTop: "22px" }}
             >
-              {loading ? "Signing in..." : "Sign in"}
+              Sign in
             </button>
 
             <button
@@ -259,10 +244,9 @@ export default function StudentLogin() {
             <button
               className="stu-btn"
               type="submit"
-              disabled={loading}
               style={{ width: "100%", marginTop: "22px" }}
             >
-              {loading ? "Creating account..." : "Create Account"}
+              Create Account
             </button>
 
             <button

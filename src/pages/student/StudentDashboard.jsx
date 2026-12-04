@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { useApp } from "../../context/AppContext";
+import { useApp } from "../../context/appContextData";
 import "../../styles/student.css";
 
 const MIN_PCT = 75;
@@ -18,8 +18,12 @@ export default function StudentDashboard() {
   const [profileEditing, setProfileEditing] = useState(false);
   const [editName, setEditName] = useState("");
   const [editEmail, setEditEmail] = useState("");
-  const [profilePhoto, setProfilePhoto] = useState(() => localStorage.getItem("studentProfilePhoto") || "");
-  const [pendingPhoto, setPendingPhoto] = useState("");
+  const photoKey = auth.user?.roll ? `studentProfilePhoto_${auth.user.roll}` : "studentProfilePhoto";
+  const [photoCache, setPhotoCache] = useState({});
+  const profilePhoto =
+    photoCache[photoKey] !== undefined ? photoCache[photoKey] : localStorage.getItem(photoKey) || "";
+  const [pendingPhotoState, setPendingPhotoState] = useState({ key: null, data: "" });
+  const pendingPhoto = pendingPhotoState.key === photoKey ? pendingPhotoState.data : "";
 
   const [passwordEditing, setPasswordEditing] = useState(false);
   const [currPass, setCurrPass] = useState("");
@@ -132,7 +136,7 @@ export default function StudentDashboard() {
       return;
     }
     const reader = new FileReader();
-    reader.onload = (ev) => setPendingPhoto(ev.target.result);
+    reader.onload = (ev) => setPendingPhotoState({ key: photoKey, data: ev.target.result });
     reader.readAsDataURL(file);
   };
 
@@ -143,16 +147,33 @@ export default function StudentDashboard() {
     .slice(0, 2)
     .toUpperCase();
 
+  // Date-wise session logs from AppContext sessions
+  const historyLogs = enrolledCourses
+    .flatMap((c) => {
+      const courseSessions = state.sessions?.[c.code] || [];
+      return courseSessions
+        .filter((sess) => sess.statuses && sess.statuses[student.roll])
+        .map((sess) => ({
+          id: `${c.code}-${sess.id}`,
+          courseCode: c.code,
+          courseTitle: c.title,
+          date: sess.completedAt || sess.date,
+          status: sess.statuses[student.roll],
+        }));
+    })
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
+  const clampedOverallPct = Math.min(100, Math.max(0, overallPct));
   const activeCourse = enrolledCourses.find((c) => c.code === selectedCourseCode);
 
   return (
     <div className="stu-app">
       <aside className="stu-aside">
         <div className="stu-logo">
-          <i>SA</i>
-          <span className="t">Smart Attendance</span>
+          <i>RC</i>
+          <span className="t">RollCall</span>
         </div>
 
         {[
@@ -214,7 +235,7 @@ export default function StudentDashboard() {
                   stroke="#fff"
                   strokeWidth="9"
                   strokeLinecap="round"
-                  strokeDasharray={`${(circumference * overallPct) / 100} ${circumference}`}
+                  strokeDasharray={`${(circumference * clampedOverallPct) / 100} ${circumference}`}
                   transform="rotate(-90 52 52)"
                 />
                 <text x="52" y="58" textAnchor="middle" fill="#fff" fontSize="19" fontWeight="700">
@@ -266,7 +287,7 @@ export default function StudentDashboard() {
                           <td style={{ minWidth: "150px" }}>
                             <strong>{c.pct}%</strong>
                             <div className="stu-bar">
-                              <i style={{ width: `${c.pct}%`, background: st.color }} />
+                              <i style={{ width: `${Math.min(100, c.pct)}%`, background: st.color }} />
                             </div>
                           </td>
                           <td><span className={`stu-pill ${st.cls}`}>{st.label}</span></td>
@@ -285,7 +306,12 @@ export default function StudentDashboard() {
           <>
             <h2>My Courses</h2>
             <p className="stu-sub">Courses you are registered in.</p>
-            <div className="stu-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" }}>
+            {enrolledCourses.length === 0 ? (
+              <div className="stu-card" style={{ textAlign: "center", color: "var(--stu-mute)" }}>
+                You are not enrolled in any courses yet.
+              </div>
+            ) : (
+              <div className="stu-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" }}>
               {enrolledCourses.map((c) => {
                 const st = getStatus(c.pct);
                 return (
@@ -301,7 +327,7 @@ export default function StudentDashboard() {
                     <h3 style={{ margin: "12px 0 4px", color: "#064e3b" }}>{c.code}</h3>
                     <div style={{ color: "var(--stu-mute)", marginBottom: "14px", fontSize: "14px" }}>{c.title}</div>
                     <div className="stu-bar">
-                      <i style={{ width: `${c.pct}%`, background: st.color }} />
+                      <i style={{ width: `${Math.min(100, c.pct)}%`, background: st.color }} />
                     </div>
                     <div style={{ marginTop: "8px", fontSize: "13px", fontWeight: 600 }}>
                       {c.att} / {c.tot} classes · {c.pct}%
@@ -309,11 +335,12 @@ export default function StudentDashboard() {
                   </div>
                 );
               })}
-            </div>
+              </div>
+            )}
           </>
         )}
 
-        {tab === "course-detail" && activeCourse && (
+        {tab === "course-detail" && (activeCourse ? (
           <>
             <button
               onClick={() => setTab("courses")}
@@ -327,9 +354,9 @@ export default function StudentDashboard() {
             <div className="stu-grid stu-g2">
               <div className="stu-card">
                 <h3 style={{ marginBottom: "12px", color: "#064e3b" }}>Attendance Summary</h3>
-                <div style={{ fontSize: "36px", fontWeight: 700, color: "#15803d" }}>{activeCourse.pct}%</div>
+                <div style={{ fontSize: "36px", fontWeight: 700, color: "#4ade80" }}>{activeCourse.pct}%</div>
                 <div className="stu-bar" style={{ margin: "10px 0 14px" }}>
-                  <i style={{ width: `${activeCourse.pct}%`, background: getStatus(activeCourse.pct).color }} />
+                  <i style={{ width: `${Math.min(100, activeCourse.pct)}%`, background: getStatus(activeCourse.pct).color }} />
                 </div>
                 <p>
                   <span className={`stu-pill ${getStatus(activeCourse.pct).cls}`}>{getStatus(activeCourse.pct).label}</span>
@@ -345,18 +372,54 @@ export default function StudentDashboard() {
               </div>
             </div>
           </>
-        )}
+        ) : (
+          <div className="stu-card">
+            <p style={{ color: "var(--stu-mute)", marginBottom: "12px" }}>Selected course is no longer available.</p>
+            <button className="stu-btn" onClick={() => setTab("courses")}>Back to My Courses</button>
+          </div>
+        ))}
 
         {tab === "history" && (
           <>
             <h2>Attendance History</h2>
             <p className="stu-sub">Date-wise Present and Absent log.</p>
-            <div className="stu-card" style={{ textAlign: "center", padding: "40px 24px" }}>
-              <span className="stu-pill warn" style={{ marginBottom: "12px" }}>Awaiting Supabase Date Logs</span>
-              <p style={{ color: "var(--stu-mute)", maxWidth: "480px", margin: "0 auto" }}>
-                Date-wise session logs will appear here automatically once connected to your Supabase attendance_sessions table.
-              </p>
-            </div>
+            {historyLogs.length === 0 ? (
+              <div className="stu-card" style={{ textAlign: "center", padding: "40px 24px" }}>
+                <span className="stu-pill warn" style={{ marginBottom: "12px" }}>No Session Logs Yet</span>
+                <p style={{ color: "var(--stu-mute)", maxWidth: "480px", margin: "0 auto" }}>
+                  Date-wise attendance records will appear here automatically once your teachers mark attendance sessions.
+                </p>
+              </div>
+            ) : (
+              <div className="stu-card" style={{ overflowX: "auto" }}>
+                <table className="stu-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Course</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {historyLogs.map((log) => (
+                      <tr key={log.id} style={{ cursor: "default" }}>
+                        <td>{new Date(log.date).toLocaleString()}</td>
+                        <td>
+                          <b>{log.courseCode}</b>
+                          <br />
+                          <span style={{ color: "var(--stu-mute)", fontSize: "13px" }}>{log.courseTitle}</span>
+                        </td>
+                        <td>
+                          <span className={`stu-pill ${log.status === "Present" ? "ok" : "bad"}`}>
+                            {log.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </>
         )}
 
@@ -409,9 +472,9 @@ export default function StudentDashboard() {
                       <button
                         className="stu-btn-secondary"
                         onClick={() => {
-                          setProfilePhoto("");
-                          setPendingPhoto("");
-                          localStorage.removeItem("studentProfilePhoto");
+                          setPhotoCache((prev) => ({ ...prev, [photoKey]: "" }));
+                          setPendingPhotoState({ key: null, data: "" });
+                          localStorage.removeItem(photoKey);
                         }}
                       >
                         Remove Photo
@@ -423,14 +486,14 @@ export default function StudentDashboard() {
                       <button
                         className="stu-btn"
                         onClick={() => {
-                          localStorage.setItem("studentProfilePhoto", pendingPhoto);
-                          setProfilePhoto(pendingPhoto);
-                          setPendingPhoto("");
+                          localStorage.setItem(photoKey, pendingPhoto);
+                          setPhotoCache((prev) => ({ ...prev, [photoKey]: pendingPhoto }));
+                          setPendingPhotoState({ key: null, data: "" });
                         }}
                       >
                         Save Photo
                       </button>
-                      <button className="stu-btn-secondary" onClick={() => setPendingPhoto("")}>Cancel</button>
+                      <button className="stu-btn-secondary" onClick={() => setPendingPhotoState({ key: null, data: "" })}>Cancel</button>
                     </div>
                   )}
                 </div>
@@ -485,7 +548,18 @@ export default function StudentDashboard() {
                   {passErr && <p style={{ color: "var(--stu-bad)", fontSize: "13px" }}>{passErr}</p>}
                   <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
                     <button className="stu-btn" onClick={handleSavePassword}>Save Password</button>
-                    <button className="stu-btn-secondary" onClick={() => setPasswordEditing(false)}>Cancel</button>
+                    <button
+                      className="stu-btn-secondary"
+                      onClick={() => {
+                        setPasswordEditing(false);
+                        setCurrPass("");
+                        setNewPass("");
+                        setConfirmPass("");
+                        setPassErr("");
+                      }}
+                    >
+                      Cancel
+                    </button>
                   </div>
                 </div>
               ) : (

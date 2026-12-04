@@ -1,35 +1,48 @@
 import { useState } from "react";
-import { useApp } from "../../context/AppContext";
+import { CR_PASSWORDS, useApp } from "../../context/appContextData";
 
-export default function AdminProfile() {
-  const { state, setState } = useApp();
-  const [name, setName] = useState(state.adminProfile.name);
-  const [empId, setEmpId] = useState(state.adminProfile.empId);
-  const [email, setEmail] = useState(state.adminProfile.email);
-  const [contact, setContact] = useState(state.adminProfile.contact);
+export default function CrProfile() {
+  const { state, setState, setAuth } = useApp();
+  const [name, setName] = useState(state.crProfile?.name || "Class Representative");
+  const [roll, setRoll] = useState(state.crProfile?.roll || "");
+  const [email, setEmail] = useState(state.crProfile?.email || "");
+  const [contact, setContact] = useState(state.crProfile?.contact || "");
   const [showPass, setShowPass] = useState(false);
+
+  const crPassword = CR_PASSWORDS[state.selectedDept] || "cse123";
 
   const handleSave = (e) => {
     e.preventDefault();
+    const updatedProfile = {
+      name: name.trim(),
+      roll: roll.trim(),
+      email: email.trim(),
+      contact: contact.trim(),
+    };
     setState((prev) => ({
       ...prev,
-      adminProfile: { ...prev.adminProfile, name: name.trim(), empId: empId.trim(), email: email.trim(), contact: contact.trim() },
+      crProfile: { ...prev.crProfile, ...updatedProfile },
     }));
-    alert("Admin profile updated successfully!");
+    setAuth((prev) =>
+      prev?.role === "cr"
+        ? { ...prev, user: { ...prev.user, name: updatedProfile.name } }
+        : prev
+    );
+    alert("CR profile updated successfully!");
   };
 
   return (
     <>
       <div className="section-header">
-        <h2>Admin Profile</h2>
+        <h2>CR Profile</h2>
       </div>
 
       <div className="form-card profile-card">
         <div className="profile-banner">
           <div className="avatar"><i className="fa-solid fa-user-tie"></i></div>
           <div>
-            <h3>{state.adminProfile.name}</h3>
-            <p className="muted">Authorized Department Admin</p>
+            <h3>{state.crProfile?.name || "Class Representative"}</h3>
+            <p className="muted">Authorized Class Representative · {state.selectedDept}</p>
           </div>
         </div>
 
@@ -40,8 +53,8 @@ export default function AdminProfile() {
               <input type="text" value={name} onChange={(e) => setName(e.target.value)} required />
             </div>
             <div className="form-group">
-              <label>Employee ID</label>
-              <input type="text" value={empId} onChange={(e) => setEmpId(e.target.value)} required />
+              <label>Roll Number</label>
+              <input type="text" value={roll} onChange={(e) => setRoll(e.target.value)} required />
             </div>
             <div className="form-group">
               <label>Email Address</label>
@@ -52,9 +65,9 @@ export default function AdminProfile() {
               <input type="text" value={contact} onChange={(e) => setContact(e.target.value)} required />
             </div>
             <div className="form-group full-span">
-              <label>Admin Password <small className="muted">(Configured by Super Admin — Read Only)</small></label>
+              <label>CR Password <small className="muted">(Configured per Department — Read Only)</small></label>
               <div className="input-with-btn">
-                <input type={showPass ? "text" : "password"} value={state.adminProfile.superAdminPassword} readOnly />
+                <input type={showPass ? "text" : "password"} value={crPassword} readOnly />
                 <button type="button" className="btn-icon" onClick={() => setShowPass(!showPass)} title="Show/Hide Password">
                   <i className={`fa-solid ${showPass ? "fa-eye-slash" : "fa-eye"}`}></i>
                 </button>

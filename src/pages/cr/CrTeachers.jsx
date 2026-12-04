@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useApp } from "../../context/AppContext";
+import { useApp } from "../../context/appContextData";
 
-export default function AdminTeachers() {
+export default function CrTeachers() {
   const { state, setState } = useApp();
   const [subTab, setSubTab] = useState("teacher-list");
 
@@ -32,7 +32,8 @@ export default function AdminTeachers() {
   const handleAddTeacher = (e) => {
     e.preventDefault();
     const cleanId = id.trim().toUpperCase();
-    if (state.teachers.some((t) => t.id === cleanId)) {
+    if (!cleanId) return;
+    if (state.teachers.some((t) => t.id.toUpperCase() === cleanId)) {
       alert("Teacher ID already exists!");
       return;
     }
@@ -41,7 +42,7 @@ export default function AdminTeachers() {
       teachers: [...prev.teachers, { id: cleanId, name: name.trim(), email: email.trim(), password: password.trim() }],
     }));
     setId(""); setName(""); setEmail(""); setPassword("");
-    alert(`Teacher ${name} added!`);
+    alert(`Teacher ${name.trim()} added!`);
   };
 
   const handleRemoveTeacher = (e) => {
