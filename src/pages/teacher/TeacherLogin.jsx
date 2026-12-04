@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
-import { supabase } from "../../lib/supabase";
 import "../../styles/teacher.css";
 
 export default function TeacherLogin() {
