@@ -1,6 +1,6 @@
 # RollCall — Smart University Attendance Prototype
 
-**Round 1 Frontend Prototype for AETHERMIND (BRAC University Computer Club)**
+
 
 RollCall is a dark-themed, role-based university attendance management interface built for Class Representatives (CRs), Teachers, and Students. It streamlines roll calls, late attendance recovery, and real-time attendance tracking across 14 university departments.
 
@@ -8,61 +8,120 @@ RollCall is a dark-themed, role-based university attendance management interface
 
 ---
 
-## Live Links
-- **Live Frontend Prototype:** `[Add your Vercel / Netlify link here]`
-- **Pitch Deck / Lean Canvas:** `[Add your public Google Drive PDF link here]`
-- **Video Pitch (YouTube):** `[Add your public/unlisted YouTube link here]`
+## Live Links & Mockups
+- **Live Frontend Prototype:** `[https://roll-call-theta.vercel.app/]`
+
+- **Pitch Deck:** `[https://docs.google.com/document/d/18keAStiGdPtPCEWPXqUVfIllYQ7vTRW5/edit?usp=sharing&ouid=114144584109465034080&rtpof=true&sd=true]`
+- **Video Walkthrough (YouTube):** `[https://youtube.com/shorts/ssIICuPyqas?si=oR-PZK01k_AGVm0k]`
+
+---
+
+## Frontend Architecture & Component Diagram
+
+```mermaid
+flowchart TD
+    Landing["Landing Page<br/>(Role & Department Selector)"] --> Auth{"Role-Based Auth Guard<br/>(SessionStorage)"}
+
+    Auth -->|CR Role| CR["CR Portal<br/>(/cr/dashboard)"]
+    Auth -->|Teacher Role| Teacher["Teacher Portal<br/>(/teacher/dashboard)"]
+    Auth -->|Student Role| Student["Student Portal<br/>(/student/dashboard)"]
+
+    subgraph StateLayer ["Client-Side State & Persistence (React Context + localStorage)"]
+        Store[("Mock Academic Store<br/>14 Depts | 10 Students | 2 Teachers | 3 Courses")]
+    end
+
+    CR <-->|Manage Context, Courses & Rosters| Store
+    Teacher <-->|Record Roll Call, Late Recovery & Remarks| Store
+    Student <-->|Read Attendance %, Alerts & Remarks| Store
+```
+
+### UI Screen Mockup Previews
+*(Replace the placeholder image paths below with actual screenshots inside a `/docs/mockups/` folder in your repository)*
+
+| Portal View | Preview | Key UI Components |
+| :--- | :--- | :--- |
+| **Landing & Role Selection** | `![Landing Mockup](./docs/mockups/landing.png)` | Department picker (14 depts), role switcher tabs, quick demo login |
+| **CR Academic Setup** | `![CR Portal Mockup](./docs/mockups/cr-portal.png)` | Session/Term/Section configurator, roster table, course assignment |
+| **Teacher Live Roll Call** | `![Teacher Roll Call Mockup](./docs/mockups/teacher-rollcall.png)` | Sequential student cards, Present/Absent toggles, Late Recovery pills |
+| **Student Analytics View** | `![Student Dashboard Mockup](./docs/mockups/student-dashboard.png)` | Course progress rings, 75% shortage warning badges, instructor remarks |
+
+---
+
+## End-to-End User Workflow
+
+```mermaid
+sequenceDiagram
+    actor CR as Class Representative
+    actor Teacher as Course Instructor
+    actor Student as Student
+    participant App as RollCall Frontend (localStorage)
+
+    Note over CR,App: Step 1 — Academic Context & Roster Setup
+    CR->>App: Log in with Dept Code (e.g., cse123)
+    CR->>App: Configure Session, Term, Section & Enroll Students
+    App-->>CR: Persist updated roster to localStorage
+
+    Note over Teacher,App: Step 2 — Classroom Roll Call & Late Recovery
+    Teacher->>App: Log in (e.g., T-101) & select assigned course
+    Teacher->>App: Run step-by-step Present/Absent roll call
+    Teacher->>App: Trigger Late/Missed Recovery prompt (quick-pill select)
+    Teacher->>App: Add optional remark & submit session
+    App-->>Teacher: Update class attendance summary
+
+    Note over Student,App: Step 3 — Real-Time Standing & Alerts
+    Student->>App: Log in with Roll Number (e.g., 2507003)
+    App-->>Student: Render live attendance %, status badge & teacher remarks
+```
 
 ---
 
 ## Key Features
 
 ### 1. Class Representative (CR) Portal
-- Department-specific CR authentication across 14 departments.
-- Configure academic context (Session, Term, Section).
-- Manage courses, teachers, student rosters, and enrollments.
+- **Department-Specific Authentication:** Supports 14 university departments (`CSE`, `EEE`, `ME`, `CE`, `IPE`, `ECE`, `BME`, `MSE`, `ARCH`, `URP`, `BECM`, `LE`, `TE`, `ChE`).
+- **Academic Context Configuration:** Set active Session, Term, and Section metadata.
+- **Roster & Course Management:** Create courses, assign instructors, and manage student enrollment lists dynamically.
 
 ### 2. Teacher Portal
-- View assigned courses and enrolled student lists.
-- **Interactive Present Call:** Step-by-step roll call interface.
-- **Late / Missed Roll Call:** Prompt after roll call to quickly mark missed students Present by roll number or one-click pill selection.
-- Attendance reports and class summaries.
+- **Course Overview:** View assigned courses and real-time enrolled student rosters.
+- **Interactive Present Call:** Distraction-free, step-by-step roll call interface designed for rapid classroom execution.
+- **Late / Missed Roll Call Recovery:** Instant post-roll-call prompt allowing teachers to mark late arrivals Present by roll number search or one-click student pills.
+- **Reports & Remarks:** Generate class attendance summaries and attach course-specific feedback notes visible to students.
 
 ### 3. Student Portal
-- Personal dashboard with course-wise attendance percentages.
-- Visual status indicators for healthy standing, near-75% warnings, and shortage alerts.
-- View instructor remarks/comments per course.
+- **Course-Wise Attendance Dashboard:** Personal breakdown of total classes held, attended, and live percentage per course.
+- **Threshold Status Badges:** Color-coded visual indicators for **Healthy Standing** ($\ge 80\%$), **Near-75% Warning** ($75\%–79\%$), and **Shortage Alert** ($< 75\%$).
+- **Instructor Feedback Feed:** View remarks/comments posted by course instructors.
 
 ---
 
-## Business Model (B2B SaaS for Higher Education)
+## Project Documentation
 
-RollCall operates on a **B2B Institutional SaaS + Freemium Campus Adoption** model tailored for universities, engineering colleges, and polytechnic institutes in Bangladesh.
+### Folder Structure
+```text
+RollCall/
+├── public/                 # Static assets & favicon
+├── docs/
+│   └── mockups/            # UI screenshots for README documentation
+├── src/
+│   ├── components/         # Reusable UI cards, badges, modals, and roll-call pills
+│   ├── context/            # React Context providers & localStorage sync logic
+│   ├── data/               # Pre-seeded mock datasets (14 depts, students, teachers, courses)
+│   ├── pages/              # Landing, CRPortal, TeacherPortal, StudentPortal views
+│   ├── styles/             # Dark Emerald & Pine Slate CSS theme variables & layouts
+│   ├── App.jsx             # Route definitions & role-based navigation guards
+│   └── main.jsx            # Application entry point
+├── index.html
+├── package.json
+└── vite.config.js
+```
 
-### 1. Value Proposition
-- **Eliminates Paper & Proxy Bottlenecks:** Replaces slow paper attendance sheets and manual Excel tabulation with a 60-second mobile/web workflow.
-- **CR-Assisted Onboarding:** Empowers Class Representatives to manage batch/section rosters, cutting administrative setup overhead for faculty and IT offices.
-- **Proactive Shortage Prevention:** Real-time 75% threshold alerts reduce exam-ineligibility disputes and manual term-end recalculations.
-
-### 2. Customer Segments
-- **Primary (Paying Customers):** Private universities, public university departments/institutes, and affiliated colleges across Bangladesh.
-- **End Users (Champions):** Class Representatives (CRs), Course Instructors, Department Heads, and Undergraduate Students.
-
-### 3. Revenue Streams (Tiered Annual Subscription)
-| Plan Tier | Target Segment | Pricing Model (BDT) | Key Deliverables |
-| :--- | :--- | :--- | :--- |
-| **Campus Pilot (Free)** | Individual Sections / Student Batches | **৳0 / semester** (Up to 3 sections) | Core CR, Teacher & Student portals; CSV export; bottom-up campus adoption. |
-| **Department Pro** | Single University Department (e.g., CSE, EEE) | **৳25,000 – ৳40,000 / year** | Unlimited courses & sections, automated 75% shortage reports, term-end PDF/Excel grade-sheet exports. |
-| **University Enterprise** | Full University Campus (14+ Departments) | **৳1,50,000 – ৳3,00,000 / year** | Custom institutional domain, LMS/ERP API integration, role-based admin analytics, and dedicated SLA support. |
-
-### 4. Go-To-Market (GTM) & Growth Strategy
-- **Bottom-Up Wedge:** Offer free semester access directly to CRs and course teachers to demonstrate immediate time savings in large lecture halls.
-- **Departmental Conversion:** Convert active batches into paid department-wide licenses before mid-term/final exam eligibility audits.
-- **Add-On Monetization (Future Roadmap):** SMS/automated guardian notification packs for attendance shortages and AI-driven dropout risk analytics.
-
-### 5. Key Cost Structure
-- **Cloud & Database Hosting:** Lightweight serverless backend and relational database scaling per active semester.
-- **Support & Onboarding:** Campus ambassador/CR training workshops and institutional ERP integration support.
+### State & Persistence Schema (`localStorage`)
+All prototype mutations persist locally in the browser so judges can test cross-role workflows (e.g., marking attendance as a Teacher and immediately verifying the updated percentage as a Student):
+- `rollcall_academic_context` — Active department, session, term, and section settings.
+- `rollcall_courses` — Course catalog, assigned teacher IDs, and enrolled student roll arrays.
+- `rollcall_attendance_records` — Session-by-session attendance logs (`Present`, `Absent`, `Late Recovered`) and instructor remarks.
+- *(Tip: Clear browser `localStorage` or click **Reset Demo Data** in the navbar to restore initial mock states.)*
 
 ---
 
@@ -83,7 +142,7 @@ RollCall operates on a **B2B Institutional SaaS + Freemium Campus Adoption** mod
 ### Student Login
 - **Roll Numbers:** `2507001` through `2507010`
 - **Password (all students):** `1234`
-- *Tip:* Log in as `2507004` (100% standing), `2507003` (near 75% warning), or `2507005` (shortage alert) to see different UI states.
+- *Tip:* Log in as `2507004` (100% standing), `2507003` (near 75% warning), or `2507005` (shortage alert) to preview all UI badge states.
 
 ---
 
@@ -99,11 +158,12 @@ RollCall operates on a **B2B Institutional SaaS + Freemium Campus Adoption** mod
 
 ```bash
 # 1. Clone the repository
-git clone [https://github.com/](https://github.com/)<your-username>/RollCall.git
+git clone [https://github.com/agantoraghosh-prog/Roll-Call](https://github.com/agantoraghosh-prog/Roll-Call)
 cd RollCall
 
 # 2. Install dependencies
 npm install
 
 # 3. Start the development server
-npm run dev 
+npm run dev
+```
