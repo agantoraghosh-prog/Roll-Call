@@ -158,8 +158,8 @@ All prototype mutations persist locally in the browser so judges can test cross-
 
 ```bash
 # 1. Clone the repository
-git clone [https://github.com/agantoraghosh-prog/Roll-Call](https://github.com/agantoraghosh-prog/Roll-Call)
-cd RollCall
+git clone https://github.com/agantoraghosh-prog/Roll-Call.git
+cd Roll-Call
 
 # 2. Install dependencies
 npm install
