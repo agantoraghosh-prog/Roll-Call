@@ -9,7 +9,7 @@ RollCall is a dark-themed, role-based university attendance management interface
 ---
 
 ## Live Links & Mockups
-- **Live Frontend Prototype:** `https://roll-call-theta.vercel.app/`
+- **Live Frontend Prototype:** https://roll-call-theta.vercel.app/
 
 - **Pitch Deck:** `[https://docs.google.com/document/d/18keAStiGdPtPCEWPXqUVfIllYQ7vTRW5/edit?usp=sharing&ouid=114144584109465034080&rtpof=true&sd=true]`
 - **Video Walkthrough (YouTube):** `[https://youtube.com/shorts/ssIICuPyqas?si=oR-PZK01k_AGVm0k]`
