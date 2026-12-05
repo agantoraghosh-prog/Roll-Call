@@ -64,15 +64,4 @@ RollCall is a dark-themed, role-based university attendance management interface
 
 ---
 
-## Run Locally
-
-```bash
-# 1. Clone the repository
-git clone [https://github.com/](https://github.com/)<your-username>/RollCall.git
-cd RollCall
-
-# 2. Install dependencies
-npm install
-
-# 3. Start the development server
-npm run dev
+## Website link : https://roll-call-theta.vercel.app/
